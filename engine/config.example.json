@@ -1,0 +1,17 @@
+{
+  "port": 5051,
+  "mode": "mock",
+  "generation_delay": 1.8,
+  "vllm": {
+    "base_url": "http://127.0.0.1:8000/v1",
+    "model": "",
+    "api_key": "",
+    "enable_thinking": false,
+    "timeout": 300
+  },
+  "sampling": {
+    "temperature": 0.2,
+    "max_tokens": 1024,
+    "mn_max_tokens": 1536
+  }
+}

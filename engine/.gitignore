@@ -1,0 +1,12 @@
+/config.json
+/logs/
+/outputs/
+/uploads/
+/samples/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+.venv/
+venv/

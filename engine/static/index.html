@@ -1,0 +1,1819 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiLoom Engine</title>
+<link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+<style>
+  :root {
+    --ink: #13283d; --muted: #41546a; --line: #d7e2ee; --blue: #0066b3;
+    --blue-soft: #e9f3fb; --bg: #eef4fb; --card: #fff; --green: #137d4b;
+    --green-soft: #e7f6ee; --amber: #9b6400; --amber-soft: #fff4dc;
+    --red: #b33434; --red-soft: #fdecec;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .wrap { width: 1480px; margin: 0 auto; padding: 28px 0 48px; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { width: 56px; height: 56px; }
+  .eyebrow { color: var(--blue); font-size: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; line-height: 1.1; }
+  .brand h1 { margin: 1px 0 0; font-size: 47px; line-height: 1.02; letter-spacing: -.02em; }
+  .brand p { margin: 2px 0 0; color: var(--muted); font-size: 20px; line-height: 1.1; }
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .lang button { border: 0; background: transparent; padding: 9px 17px; color: var(--muted); font-size: 20px; cursor: pointer; }
+  .lang button.on { background: var(--blue); color: #fff; font-weight: 600; }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 17px; }
+  .step { display: flex; align-items: center; gap: 8px; padding: 11px 10px; border-radius: 10px; border: 1px solid transparent; cursor: pointer; }
+  .step.on { background: var(--blue-soft); border-color: #9ac4e8; }
+  .step.done { background: #f5fbf8; }
+  .step.locked { opacity: .48; cursor: not-allowed; }
+  .step .num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #edf2f8; color: var(--muted); font-weight: 700; font-size: 20px; flex: 0 0 auto; }
+  .step.on .num { background: var(--blue); color: #fff; }
+  .step.done .num { background: var(--green); color: #fff; }
+  .step b { display: block; font-size: 21px; line-height: 1.1; }
+  .step small { display: block; color: var(--muted); font-size: 16px; margin-top: 0; line-height: 1.1; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 32px rgba(24,60,97,.06); padding: 18px 20px; min-height: 900px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding-bottom: 12px; border-bottom: 1px solid #e9eff6; }
+  .card-head h2 { margin: 0; font-size: 36px; }
+  .card-head p { margin: 3px 0 0; color: var(--muted); font-size: 20px; line-height: 1.15; }
+  .badge { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 18px; font-weight: 700; }
+  .badge-refresh { cursor: pointer; border: 1px solid transparent; font-family: inherit; transition: background .15s, border-color .15s, transform .15s; }
+  .badge-refresh:hover { background: #dbeafe; border-color: var(--blue); }
+  .badge-refresh:active { transform: scale(.97); }
+  .badge-refresh:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .refresh-ico { font-size: 23px; line-height: 1; }
+  .config-grid { display: grid; grid-template-columns: 1fr 390px; gap: 34px; padding-top: 24px; }
+  .label { color: var(--muted); font-size: 18px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+  .lang-row { display: flex; gap: 10px; margin-bottom: 24px; }
+  .choice { border: 1px solid var(--line); border-radius: 10px; padding: 12px 20px; font-size: 21px; color: #40556b; background: #fff; }
+  .choice.on { border-color: var(--blue); color: var(--blue); background: var(--blue-soft); font-weight: 700; box-shadow: 0 0 0 2px rgba(0,102,179,.08); }
+  .task-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+  .task { border: 1px solid var(--line); border-radius: 12px; padding: 9px; min-height: 120px; background: #fff; position: relative; cursor: pointer; }
+  .task.on { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 0 0 2px rgba(0,102,179,.08); }
+  .task .tick { float: right; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #b9c9d9; display: grid; place-items: center; color: transparent; font-size: 18px; }
+  .task.on .tick { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .task h3 { margin: 0 0 8px; font-size: 24px; }
+  .task p { margin: 0; color: var(--muted); font-size: 19px; line-height: 1.55; }
+  .task .mini { margin-top: 12px; color: #55708a; font-size: 17px; }
+  .api { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); background: #f8fbfe; border-radius: 10px; padding: 13px 15px; font-size: 20px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #19a45a; box-shadow: 0 0 0 4px #dff6e9; }
+  .api b { margin-left: auto; color: var(--green); }
+  .api b.bad { color: var(--red); }
+  .api .btn { margin-left: 10px; }
+  .api-input { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 20px; background: #fff; }
+  .api .dot.off { background: #b33434; }
+  .side { border-left: 1px solid #e9eff6; padding-left: 30px; }
+  .side h3 { margin: 0 0 14px; font-size: 26px; }
+  .sumrow { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px dashed #e4ebf3; font-size: 20px; }
+  .sumrow span { color: var(--muted); }
+  .pipeline { background: #f6f9fc; border: 1px solid #e3ebf4; border-radius: 10px; padding: 13px; margin: 17px 0; color: #4e647b; font-size: 18px; line-height: 1.7; }
+  .note { margin-top: 12px; padding: 10px; border-radius: 10px; background: #f6f9fc; border: 1px solid #e3ebf4; color: #3d5169; font-size: 18px; line-height: 1.6; }
+  .btn { border: 1px solid var(--blue); background: var(--blue); color: #fff; border-radius: 9px; padding: 6px 12px; font-size: 20px; font-weight: 700; cursor: pointer; }
+  .btn.ghost { background: #fff; color: var(--blue); }
+  .btn.red { background: #fff; color: var(--red); border-color: #d89a9a; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+  .actions.screen-nav { margin-top: 12px; }
+  .source-tabs { display: flex; gap: 8px; margin-bottom: 8px; }
+  .source-tab { border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 9px; padding: 6px 12px; font-size: 20px; font-weight: 700; cursor: pointer; }
+  .source-tab.on { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .paste-panel { border: 1px dashed #b9cee2; border-radius: 10px; background: #fbfdff; padding: 13px; margin-bottom: 18px; }
+  .paste-panel textarea { width: 100%; min-height: 110px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 20px; }
+  .paste-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 12px; }
+  .upload-row { display: flex; align-items: center; gap: 12px; border: 1px dashed #b9cee2; border-radius: 10px; padding: 9px 11px; background: #fbfdff; margin-bottom: 12px; }
+  .file-name { color: #3d5169; font-size: 20px; }
+  .field-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border: 1px solid #dbe7f3; border-radius: 10px; padding: 8px 11px; background: #f7fbff; margin-bottom: 12px; }
+  .field-row .label { margin: 0; }
+  .field-row .btn { padding: 6px 12px; font-size: 19px; }
+  .field-select-wrap { position: relative; }
+  .field-menu-btn { min-width: 250px; max-width: 440px; text-align: left; padding: 6px 30px 6px 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: inherit; font: inherit; font-size: 20px; cursor: pointer; position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .field-menu-btn::after { content: "\25BE"; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 16px; }
+  .field-menu { position: absolute; top: calc(100% + 4px); left: 0; z-index: 60; min-width: 320px; max-width: 520px; max-height: 320px; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 28px rgba(15, 35, 55, .16); padding: 8px; }
+  .field-menu-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 2px 4px 6px; border-bottom: 1px solid #e6eef6; margin-bottom: 4px; }
+  .field-menu-actions { display: inline-flex; gap: 8px; white-space: nowrap; }
+  .linkbtn { border: 0; background: transparent; color: var(--blue); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; padding: 2px 4px; }
+  .linkbtn:hover { text-decoration: underline; }
+  .field-options { display: grid; gap: 2px; }
+  .field-option { display: flex; align-items: center; gap: 8px; padding: 5px 7px; border-radius: 7px; font-size: 19px; cursor: pointer; user-select: none; }
+  .field-option:hover { background: #f2f8ff; }
+  .field-option.on { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+  .field-option input { accent-color: var(--blue); margin: 0; }
+  .muted { color: var(--muted); font-size: 18px; }
+  .empty { color: var(--muted); font-size: 18px; padding: 12px 2px; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .stat { border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; background: #fff; }
+  .stat span { color: var(--muted); font-size: 17px; text-transform: uppercase; letter-spacing: .06em; }
+  .stat b { display: block; margin-top: 4px; font-size: 30px; }
+  .stat small { display: block; color: var(--muted); font-size: 17px; margin-top: 3px; }
+  .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 10px; }
+  .field { border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; background: #fff; }
+  .field span { color: var(--muted); font-size: 17px; text-transform: uppercase; letter-spacing: .06em; }
+  .field b { display: block; font-size: 36px; margin-top: 4px; }
+  .stats.compact .stat { padding: 3px 6px; border-radius: 8px; }
+  .stats.compact .stat span { font-size: 16px; }
+  .stats.compact .stat b { font-size: 24px; margin-top: 2px; }
+  .stats.compact .stat small { font-size: 16px; margin-top: 2px; }
+  .stats.compact { gap: 8px; }
+  .target-range-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .target-range-row input[type="range"] { flex: 1; accent-color: var(--blue); }
+  .target-range-row b { font-size: 33px; min-width: 3ch; text-align: right; }
+  .field-icon { color: var(--blue); font-size: 27px; line-height: 1; margin-bottom: 4px; }
+  .field > span { display: flex; align-items: center; gap: 6px; }
+  .field-icon-inline { color: var(--blue); font-size: 21px; line-height: 1; }
+  .triple-field { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 16px; }
+  .params-row { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; align-items: center; }
+  .triple-stats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .triple-stats .stat { padding: 3px 7px; }
+  .triple-stats .stat span { color: var(--muted); font-size: 17px; text-transform: uppercase; letter-spacing: .06em; }
+  .triple-stats .stat b { display: block; margin-top: 4px; }
+  .triple-stats .stat input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 30px; font-weight: 700; padding: 0; }
+  .triple-stats .stat small { display: block; color: var(--muted); font-size: 17px; margin-top: 3px; }
+  .triple-field.compact { padding: 2px 6px; }
+  .triple-field.compact .triple-labels { font-size: 12px; line-height: 1.1; }
+  .triple-field.compact .triple-labels b { font-size: 16px; }
+  .triple-field.compact .field-icon-inline { font-size: 13px; }
+  .triple-field.compact .triple-track { height: 12px; margin-top: 0; }
+  .triple-field.compact .triple-track::before { top: 3px; height: 3px; }
+  .triple-field.compact .triple-input { height: 12px; }
+  .triple-field.compact .triple-input::-webkit-slider-thumb { width: 9px; height: 9px; margin-top: -3px; }
+  .merged-stats { grid-template-columns: 1fr 1fr 1fr auto 1fr 1fr 1fr; align-items: stretch; }
+  .merged-stats .stat { display: flex; flex-direction: column; justify-content: center; }
+  .merged-stats .stat b { font-variant-numeric: tabular-nums; }
+  .stat-divider { width: 1px; background: var(--line); margin: 2px 6px; }
+  .mini-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .mini-stat { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 8px 10px; }
+  .mini-stat span { display: block; color: var(--muted); font-size: 14px; text-transform: uppercase; letter-spacing: .04em; line-height: 1.3; }
+  .mini-stat b { display: block; color: var(--ink); font-size: 24px; margin-top: 2px; line-height: 1.2; }
+  .mini-stat small { display: block; color: var(--muted); font-size: 14px; margin-top: 1px; line-height: 1.3; }
+  .triple-labels { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font-size: 17px; text-transform: uppercase; letter-spacing: .06em; }
+  .triple-labels b { color: var(--ink); font-size: 30px; margin-left: 4px; }
+  .triple-track { position: relative; height: 34px; margin-top: 8px; }
+  .triple-track::before { content: ""; position: absolute; left: 0; right: 0; top: 14px; height: 6px; background: #e3ebf4; border-radius: 99px; }
+  .triple-input { position: absolute; left: 0; top: 0; width: 100%; height: 34px; margin: 0; background: transparent; pointer-events: none; -webkit-appearance: none; appearance: none; z-index: 2; }
+  .triple-target { z-index: 3; }
+  .triple-input::-webkit-slider-runnable-track { height: 6px; background: transparent; }
+  .triple-input::-webkit-slider-thumb { pointer-events: auto; -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(15,35,55,.28); margin-top: -6px; background: var(--blue); }
+  .triple-min::-webkit-slider-thumb, .triple-max::-webkit-slider-thumb { background: #8fb4d4; }
+  .triple-input::-moz-range-track { height: 6px; background: transparent; }
+  .triple-input::-moz-range-thumb { pointer-events: auto; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; background: var(--blue); }
+  .triple-min::-moz-range-thumb, .triple-max::-moz-range-thumb { background: #8fb4d4; }
+  .chunk-bottom { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 16px; align-items: start; margin-top: 16px; }
+  .chunk-side { display: flex; flex-direction: column; gap: 8px; }
+  .chunk-side .stat { padding: 9px 11px; }
+  .chunk-side .stat b { font-size: 27px; }
+  .preview-card { border: 1px solid var(--line); border-radius: 12px; background: #fbfdff; padding: 14px 16px; margin-top: 16px; }
+  .preview-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+  .preview-box { border: 1px solid #e3ebf4; border-radius: 9px; background: #fff; padding: 8px; min-height: 90px; overflow: auto; white-space: pre-wrap; word-break: break-word; line-height: 1.35; font-size: 21px; }
+  .chunk-list { display: grid; gap: 8px; margin-top: 3px; }
+  #chunkShowing { margin-top: 9px; line-height: 1.05; }
+  #chunkList { height: 322px; max-height: 322px; overflow: auto; }
+  #chunkList.is-mn .chunk { display: flex; gap: 14px; align-items: flex-start; }
+  #chunkList.is-mn .chunk .ch { flex: 0 0 auto; }
+  #chunkList.is-mn .chunk .tx.mn { flex: 1 1 auto; }
+  .chunk { cursor: pointer; }
+  .chunk:hover { border-color: var(--blue); }
+  .detail-text.ug { font-family: "Microsoft Uighur", "Noto Naskh Arabic", serif; font-size: 30px; line-height: 2; direction: rtl; text-align: right; }
+  .chunk { border: 1px solid #e3ebf4; border-radius: 9px; padding: 5px 7px; background: #fbfdff; font-size: 18px; }
+  .chunk .ch { color: var(--muted); font-size: 16px; margin-bottom: 5px; }
+  .chunk .tx { font-family: "Microsoft Himalaya", "Segoe UI", sans-serif; font-size: 26px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chunk .tx.mn {
+    font-family: "Mongolian Baiti", "Noto Sans Mongolian", "Menk Baiti", serif;
+    writing-mode: vertical-lr; text-orientation: mixed;
+    height: 130px; font-size: 20px; line-height: 1.3; white-space: pre-wrap; overflow: hidden; text-overflow: clip;
+  }
+  .chunk .tx.ug {
+    font-family: "Microsoft Uighur", "Noto Naskh Arabic", "Scheherazade New", serif;
+    font-size: 27px; line-height: 1.6; direction: rtl; text-align: right;
+    white-space: pre-wrap; overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  td.q.ug, td.src.ug { font-family: "Microsoft Uighur", "Noto Naskh Arabic", serif; font-size: 27px; direction: rtl; text-align: right; }
+  .generate-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 24px; margin-top: 22px; }
+  .panel-box { border: 1px solid #e3ebf4; border-radius: 12px; padding: 10px; background: #fbfdff; }
+  .prog { border: 1px solid #dce9f4; border-radius: 11px; background: #f4f9fe; padding: 9px; }
+  .prog .topline { display: flex; justify-content: space-between; font-size: 20px; }
+  .prog .topline b { color: var(--green); }
+  .bar { height: 10px; border-radius: 99px; background: #dce8f3; margin: 14px 0 11px; overflow: hidden; }
+  .bar span { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #0b79bd, #19a45a); }
+  .progress-row { display: flex; align-items: center; gap: 9px; margin-top: 13px; color: #3f5469; font-size: 18px; }
+  .check { width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 17px; }
+  .summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+  .summary .stat b { font-size: 27px; }
+  .table { border: 1px solid #e3ebf4; border-radius: 11px; overflow: hidden; margin-top: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; background: #f5f9fd; color: var(--muted); font-size: 16px; letter-spacing: .07em; text-transform: uppercase; padding: 6px 7px; border-bottom: 1px solid #e3ebf4; }
+  td { padding: 5px 7px; border-bottom: 1px solid #edf3f8; font-size: 18px; vertical-align: top; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f7fbfe; }
+  tbody tr.rejected-row { background: #fff7f7; }
+  td.q { font-family: "Microsoft Himalaya", "Segoe UI", sans-serif; font-size: 26px; line-height: 1.2; max-width: 360px; }
+  td.src { color: #465b70; max-width: 300px; }
+  .src-clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; max-height: 4.2em; }
+  .pill { display: inline-block; border-radius: 999px; padding: 4px 9px; font-size: 16px; font-weight: 700; background: var(--green-soft); color: var(--green); }
+  .pill.pending { background: var(--amber-soft); color: var(--amber); }
+  .pill.rejected { background: var(--red-soft); color: var(--red); }
+  .table-scroll { max-height: 590px; overflow: auto; }
+  .contract-panel { margin-top: 9px; border: 1px solid #c9dced; border-radius: 12px; padding: 12px; background: #f5fafe; }
+  .contract-panel h3 { margin: 0 0 14px; font-size: 24px; }
+  .contract-grid { display: grid; gap: 12px; }
+  .contract-grid.four { grid-template-columns: repeat(4, 1fr); }
+  .contract-grid.four .contract-item { min-height: 98px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
+  .contract-grid.four .contract-item b { font-size: 31px; }
+  .contract-guarantees { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+  .contract-guarantee { border-top: 1px solid #d9e6f2; padding: 9px 2px 0; display: flex; align-items: baseline; gap: 8px; color: #3d5169; font-size: 18px; line-height: 1.5; }
+  .contract-guarantee b { color: var(--ink); font-size: 18px; }
+  .contract-grid.three { grid-template-columns: repeat(3, 1fr); }
+  .contract-grid.centered .contract-item { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 96px; }
+  .contract-grid.centered .contract-item b { margin-top: 0; font-size: 24px; }
+  .contract-item { min-height: 60px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: #fff; }
+  .contract-item span { display: block; color: var(--muted); font-size: 17px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+  .contract-item b { display: block; margin-top: 8px; font-size: 24px; }
+  .contract-item small { display: block; margin-top: 4px; color: var(--muted); font-size: 17px; }
+  .contract-note { margin: 14px 0 0; color: #3d5169; font-size: 18px; line-height: 1.6; }
+  .footer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; color: var(--muted); font-size: 18px; }
+  .footer-actions .right { display: flex; gap: 9px; align-items: center; }
+  .export-select { border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font: inherit; font-size: 18px; font-weight: 600; padding: 9px 10px; outline: none; }
+  .dropup { position: relative; display: inline-block; }
+  .dropup-toggle { border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); font: inherit; font-size: 18px; font-weight: 600; padding: 9px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+  .dropup-toggle::after { content: "\25B4"; font-size: 12px; color: var(--muted); }
+  .dropup.open .dropup-toggle { border-color: var(--blue); color: var(--blue); }
+  .dropup-menu { position: absolute; left: 0; bottom: calc(100% + 6px); min-width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 12px 30px rgba(15,35,55,.16); padding: 4px; margin: 0; list-style: none; display: none; z-index: 30; }
+  .dropup.open .dropup-menu { display: block; }
+  .dropup-menu li { padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 18px; white-space: nowrap; }
+  .dropup-menu li:hover { background: var(--blue-soft); color: var(--blue); }
+  .dropup-menu li.on { color: var(--blue); font-weight: 700; }
+  .modal { position: fixed; inset: 0; background: rgba(15,35,55,.38); display: none; align-items: center; justify-content: center; padding: 40px; z-index: 20; }
+  .modal.on { display: flex; }
+  .drawer { width: 1120px; max-height: 92vh; overflow: auto; background: #fff; border-radius: 16px; box-shadow: 0 24px 70px rgba(15,35,55,.25); padding: 14px 16px; }
+  .drawer h3 { margin: 0 0 2px; font-size: 33px; }
+  .drawer .close { float: right; border: 0; background: #eef4fa; border-radius: 50%; width: 30px; height: 30px; cursor: pointer; font-size: 27px; color: #3d5169; }
+  .detail-block { margin-top: 10px; }
+  .detail-block h4 { margin: 0 0 8px; color: var(--muted); font-size: 17px; text-transform: uppercase; letter-spacing: .08em; }
+  .detail-text { background: #f8fbfe; border: 1px solid #e3ebf4; border-radius: 9px; padding: 8px; line-height: 1.35; font-size: 21px; white-space: pre-wrap; word-break: break-word; }
+  .detail-text.tib { font-family: "Microsoft Himalaya", "Segoe UI", sans-serif; font-size: 31px; line-height: 1.7; }
+  .preview-box.text-mn {
+    font-family: "Mongolian Baiti", "Noto Sans Mongolian", "Menk Baiti", serif;
+    font-size: 28px; line-height: 1.7;
+    writing-mode: vertical-lr; text-orientation: mixed;
+    height: 320px; max-height: 320px; overflow: auto;
+    white-space: pre-wrap; word-break: normal;
+  }
+  .preview-box.text-bo { font-family: "Microsoft Himalaya", "Noto Serif Tibetan", serif; font-size: 30px; line-height: 1.9; height: 320px; max-height: 320px; }
+  .preview-box.text-ug {
+    font-family: "Microsoft Uighur", "Noto Naskh Arabic", "Scheherazade New", serif;
+    font-size: 28px; line-height: 1.9; direction: rtl; text-align: right; height: 320px; max-height: 320px;
+  }
+  .detail-text.mn {
+    font-family: "Mongolian Baiti", "Noto Sans Mongolian", "Menksoft Qagan", "Menk Baiti", serif;
+    font-size: 33px; line-height: 1.7;
+    writing-mode: vertical-lr; text-orientation: mixed;
+    height: 72vh; max-height: 72vh; width: 100%; max-width: 100%; overflow: auto; overscroll-behavior: contain;
+    white-space: pre-wrap; word-break: normal;
+    padding: 16px 18px;
+  }
+  .detail-text[contenteditable] { cursor: text; }
+  .detail-text[contenteditable]:hover { border-color: #c9dcf0; }
+  .detail-text[contenteditable]:focus { outline: none; border-color: #0066B3; background: #fff; box-shadow: 0 0 0 3px rgba(0, 102, 179, .12); }
+  .drawer-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; }
+  .drawer-actions.split { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+  .drawer-actions.split .da-group { display: flex; gap: 10px; }
+  .drawer-actions.split .da-right { justify-content: flex-end; }
+  .drawer-actions.split .da-center { justify-content: center; }
+  .screen { display: none; }
+  .screen.on { display: block; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <img src="/static/logo.svg" alt="">
+      <div>
+        <div class="eyebrow" data-i18n="eyebrow">Chinese Minority SFT Data Factory</div>
+        <h1>MiLoom Engine</h1>
+        <p data-i18n="subtitle">Choose one task, chunk for that task, generate SFT pairs, then review and export.</p>
+      </div>
+    </div>
+    <div class="lang">
+      <button data-lang="en">English</button>
+      <button data-lang="zh">中文</button>
+    </div>
+  </div>
+
+  <div class="steps">
+    <div class="step" data-step="1"><div class="num">1</div><div><b data-i18n="step1"></b><small data-i18n="step1s"></small></div></div>
+    <div class="step" data-step="2"><div class="num">2</div><div><b data-i18n="step2"></b><small data-i18n="step2s"></small></div></div>
+    <div class="step" data-step="3"><div class="num">3</div><div><b data-i18n="step3"></b><small data-i18n="step3s"></small></div></div>
+    <div class="step" data-step="4"><div class="num">4</div><div><b data-i18n="step4"></b><small data-i18n="step4s"></small></div></div>
+  </div>
+
+  <div class="card">
+    <section class="screen" data-screen="1">
+      <div class="card-head">
+        <div><h2 data-i18n="p1"></h2><p data-i18n="p1s"></p></div>
+        <button class="badge badge-refresh" id="newRunBtn" type="button" title="Start a new run" data-i18n-title="new_run_hint">
+          <span class="refresh-ico" aria-hidden="true">&#8635;</span><span data-i18n="new_run"></span>
+        </button>
+      </div>
+      <div class="config-grid">
+        <div>
+          <div class="label" data-i18n="language"></div>
+          <div class="lang-row">
+            <div class="choice on" data-lang="bo" data-i18n="tibetan"></div>
+            <div class="choice" data-lang="mn" data-i18n="mongolian"></div>
+            <div class="choice" data-lang="ug" data-i18n="uyghur"></div>
+          </div>
+          <div class="label" data-i18n="task"></div>
+          <div class="task-grid">
+            <div class="task on" data-task="fact_detail"><div class="tick">&#10003;</div><h3 data-i18n="fact_detail"></h3><p data-i18n="fact_desc"></p></div>
+            <div class="task" data-task="logical_reasoning"><div class="tick">&#10003;</div><h3 data-i18n="logical"></h3><p data-i18n="logical_desc"></p></div>
+            <div class="task" data-task="unanswerable"><div class="tick">&#10003;</div><h3 data-i18n="unanswerable"></h3><p data-i18n="unanswerable_desc"></p></div>
+          </div>
+          <div class="label" data-i18n="backend"></div>
+          <div class="api">
+            <span class="dot" id="apiDot"></span>
+            <span>MiLoom API</span>
+            <b id="apiStatus">Click Connect</b>
+            <button class="btn ghost" id="apiConnectBtn" type="button">Connect</button>
+          </div>
+        </div>
+        <aside class="side">
+          <h3 data-i18n="run_plan"></h3>
+          <div class="sumrow"><span data-i18n="language"></span><b class="run-lang" data-i18n="tibetan"></b></div>
+          <div class="sumrow"><span data-i18n="task"></span><b class="task-name">Fact-Detail</b></div>
+          <div class="sumrow"><span data-i18n="default_unit"></span><b class="run-unit" data-i18n="syllables"></b></div>
+          <div class="sumrow"><span data-i18n="default_target"></span><b class="profile-target">250</b></div>
+          <div class="pipeline"><b data-i18n="pipeline1"></b> &rarr; <b data-i18n="pipeline2"></b> &rarr; <b data-i18n="pipeline3"></b> &rarr; <b data-i18n="pipeline4"></b><br><span data-i18n="pipeline_note"></span></div>
+          <div class="note" id="runNote"></div>
+          <div class="actions"><button class="btn" data-next="2" data-i18n="continue_chunk"></button></div>
+        </aside>
+      </div>
+      <div class="contract-panel">
+        <h3 data-i18n="run_contract"></h3>
+        <div class="contract-grid four">
+          <div class="contract-item"><span data-i18n="language"></span><b class="run-lang" data-i18n="tibetan"></b><small>one target language</small></div>
+          <div class="contract-item"><span data-i18n="task"></span><b class="task-name">Fact-Detail</b><small>one task family</small></div>
+          <div class="contract-item"><span data-i18n="chunk_target"></span><b><span class="profile-target">250</span> <span class="run-unit" data-i18n="syllables"></span></b><small>task-conditioned</small></div>
+          <div class="contract-item"><span data-i18n="output"></span><b>Instruction / Output</b><small>one pair per chunk</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="2">
+      <div class="card-head">
+        <div><h2 data-i18n="p2"></h2><p data-i18n="p2s"></p></div>
+        <div class="badge"><span class="run-lang" data-i18n="tibetan"></span> &middot; <span class="task-name">Fact-Detail</span></div>
+      </div>
+      <div class="source-tabs">
+        <button class="source-tab on" data-source="upload" data-i18n="upload_tab"></button>
+        <button class="source-tab" data-source="paste" data-i18n="paste_tab"></button>
+      </div>
+      <div class="upload-row">
+        <input id="fileInput" type="file" accept=".json,.jsonl,.csv,.txt,.text,.md,.markdown,.docx" hidden>
+        <button id="chooseFile" class="btn" data-i18n="choose_doc"></button>
+        <span id="fileName" class="file-name">No file selected</span>
+        <span id="parseState" class="muted" style="margin-left:auto">Waiting for file</span>
+      </div>
+      <div id="fieldRow" class="field-row" hidden>
+        <span class="label" data-i18n="field_label"></span>
+        <div id="fieldMenuWrap" class="field-select-wrap">
+          <button id="fieldMenuBtn" type="button" class="field-menu-btn" aria-haspopup="true" aria-expanded="false"></button>
+          <div id="fieldMenu" class="field-menu" hidden>
+            <div class="field-menu-head">
+              <span class="muted" data-i18n="field_hint"></span>
+              <span class="field-menu-actions">
+                <button id="fieldSelectAll" type="button" class="linkbtn" data-i18n="field_all"></button>
+                <button id="fieldClearAll" type="button" class="linkbtn" data-i18n="field_clear"></button>
+              </span>
+            </div>
+            <div id="fieldChecks" class="field-options"></div>
+          </div>
+        </div>
+        <button id="reExtractBtn" class="btn" data-i18n="re_extract"></button>
+        <span id="fieldState" class="muted"></span>
+      </div>
+      <div id="pastePanel" class="paste-panel" hidden>
+        <textarea id="pasteText" data-i18n-placeholder="paste_placeholder"></textarea>
+        <div class="paste-actions">
+          <span id="pasteState" class="muted"></span>
+          <button id="parsePasteBtn" class="btn" data-i18n="parse_paste"></button>
+        </div>
+      </div>
+      <div class="stats compact">
+        <div class="stat"><span data-i18n="language_label"></span><b id="s2lang"></b><small id="s2conf"></small></div>
+        <div class="stat"><span data-i18n="format"></span><b id="s2format">-</b><small data-i18n="file_format"></small></div>
+        <div class="stat"><span data-i18n="characters"></span><b id="s2chars">-</b><small data-i18n="parsed_text"></small></div>
+        <div class="stat"><span data-i18n="paragraph"></span><b id="s2records">-</b><small data-i18n="paragraphs"></small></div>
+        <div class="stat"><span data-i18n="encoding"></span><b id="s2encoding">-</b><small data-i18n="text"></small></div>
+      </div>
+      <div class="label" style="margin-top:4px" data-i18n="task_params"></div>
+      <div class="stats compact triple-stats merged-stats">
+        <div class="stat"><span data-i18n="target"></span><b><input id="targetInput" type="number" min="1" value="250"></b><small data-i18n="chunk_target_hint"></small></div>
+        <div class="stat"><span data-i18n="min"></span><b><input id="minInput" type="number" min="1" value="200"></b><small data-i18n="min_hint"></small></div>
+        <div class="stat"><span data-i18n="max"></span><b><input id="maxInput" type="number" min="1" value="300"></b><small data-i18n="max_hint"></small></div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat"><span data-i18n="chunks"></span><b id="chunkCount">-</b><small data-i18n="from_doc"></small></div>
+        <div class="stat"><span data-i18n="characters"></span><b id="chunkRange">-</b><small data-i18n="per_chunk"></small></div>
+        <div class="stat"><span data-i18n="warnings"></span><b id="warnCount">-</b><small data-i18n="validated"></small></div>
+      </div>
+      <div class="muted" data-i18n="unit_est" id="unitEst"></div>
+      <div class="chunk-main">
+        <div class="actions" style="justify-content:flex-start; margin:9px 0 0">
+          <button id="chunkBtn" class="btn" disabled data-i18n="chunk_btn"></button>
+        </div>
+        <div class="muted" id="chunkShowing"></div>
+        <div class="chunk-list" id="chunkList"><div class="empty" data-i18n="no_chunks"></div></div>
+      </div>
+      <div class="actions screen-nav" style="justify-content:space-between">
+        <button class="btn ghost" data-next="1" data-i18n="back"></button>
+        <button class="btn" id="toGenerateBtn" data-next="3" data-i18n="continue_generate" disabled></button>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="3">
+      <div class="card-head">
+        <div><h2 data-i18n="p3"></h2><p data-i18n="p3s"></p></div>
+        <div class="badge"><span class="run-lang" data-i18n="tibetan"></span> &middot; <span class="task-name">Fact-Detail</span></div>
+      </div>
+      <div class="summary">
+        <div class="stat"><span data-i18n="task"></span><b class="task-name">Fact-Detail</b></div>
+        <div class="stat"><span data-i18n="chunks"></span><b id="gChunks">0</b></div>
+        <div class="stat"><span data-i18n="chunk_profile"></span><b class="profile-triplet">250 / 200 / 300</b></div>
+        <div class="stat"><span data-i18n="backend"></span><b>MiLoom API</b></div>
+        <div class="stat"><span data-i18n="status"></span><b id="gStatus" data-i18n="ready"></b></div>
+      </div>
+      <div class="generate-grid">
+        <div class="panel-box">
+          <div class="label gen-title">Fact-Detail generation</div>
+          <div class="prog">
+            <div class="topline"><span class="gen-title">Fact-Detail generation</span><b id="genLabel">0 / 0</b></div>
+            <div class="bar"><span id="genBar"></span></div>
+            <div class="muted" data-i18n="api_note"></div>
+            <div class="progress-row"><span class="check">&#10003;</span> <span data-i18n="parsed_pairs"></span><b id="genParsed" style="margin-left:auto;color:var(--green)">0</b></div>
+            <div class="progress-row"><span class="check">&#10003;</span> <span data-i18n="failed_records"></span><b id="genFailed" style="margin-left:auto;color:var(--green)">0</b></div>
+            <div class="progress-row"><span class="check">&#10003;</span> <span data-i18n="language_filter"></span><b id="langFilterVal" style="margin-left:auto;color:var(--green)" data-i18n="tibetan_only"></b></div>
+            <div class="actions" style="flex-direction:column; align-items:stretch">
+              <button id="generateBtn" class="btn" disabled data-i18n="generate_api"></button>
+              <button id="viewResultsBtn" class="btn done" disabled data-i18n="view_results"></button>
+            </div>
+          </div>
+        </div>
+        <div class="panel-box">
+          <div class="label" data-i18n="run_plan"></div>
+          <div class="sumrow"><span data-i18n="language"></span><b class="run-lang" data-i18n="tibetan"></b></div>
+          <div class="sumrow"><span data-i18n="task"></span><b class="task-name">Fact-Detail</b></div>
+          <div class="sumrow"><span data-i18n="default_target"></span><b class="profile-target">250</b></div>
+          <div class="note" data-i18n="p3_note"></div>
+        </div>
+      </div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn ghost" data-next="2" data-i18n="back"></button></div>
+      <div class="contract-panel">
+        <h3 data-i18n="output_contract"></h3>
+        <div class="contract-grid three centered">
+          <div class="contract-item"><b data-i18n="contract_pair"></b></div>
+          <div class="contract-item"><b data-i18n="contract_language"></b></div>
+          <div class="contract-item"><b data-i18n="contract_failures"></b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" data-screen="4">
+      <div class="card-head">
+        <div><h2 data-i18n="p4"></h2><p id="p4sText"></p></div>
+        <div class="badge"><span class="run-lang" data-i18n="tibetan"></span> &middot; <span class="task-name">Fact-Detail</span></div>
+      </div>
+      <div class="summary">
+        <div class="stat"><span data-i18n="language"></span><b class="run-lang" data-i18n="tibetan"></b></div>
+        <div class="stat"><span data-i18n="task"></span><b class="task-name">Fact-Detail</b></div>
+        <div class="stat"><span data-i18n="chunk_profile"></span><b class="profile-triplet">250 / 200 / 300</b></div>
+        <div class="stat"><span data-i18n="generated"></span><b id="resGenerated">0</b></div>
+        <div class="stat"><span data-i18n="approved"></span><b id="resApproved">0 / 0</b></div>
+      </div>
+      <div class="table">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>#</th><th data-i18n="source"></th><th data-i18n="instruction"></th><th data-i18n="output"></th><th data-i18n="status"></th></tr></thead>
+            <tbody id="resultRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="footer-actions">
+        <span id="resultFooter"></span>
+        <span class="right">
+          <select id="exportSchema" class="export-select" aria-label="Export schema">
+            <option value="sharegpt">ShareGPT</option>
+            <option value="alpaca">Alpaca</option>
+          </select>
+          <select id="exportFile" class="export-select" aria-label="Export file format">
+            <option value="jsonl">JSONL</option>
+            <option value="json">JSON</option>
+            <option value="csv">CSV</option>
+          </select>
+          <button id="exportResultsBtn" class="btn" data-i18n="export_results"></button>
+        </span>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal" id="detailModal">
+  <div class="drawer">
+    <button class="close" id="closeDetail">&times;</button>
+    <h3 data-i18n="detail_title"></h3>
+    <div class="detail-block"><h4 data-i18n="source"></h4><div class="detail-text" id="detailSource"></div></div>
+    <div class="detail-block"><h4 data-i18n="instruction"></h4><div class="detail-text" id="detailInstruction"></div></div>
+    <div class="detail-block"><h4 data-i18n="output"></h4><div class="detail-text" id="detailOutput"></div></div>
+    <div class="drawer-actions split">
+      <div class="da-group">
+        <button class="btn red" id="saveDiscardBtn" data-i18n="save_discard"></button>
+        <button class="btn red" id="markRedBtn" data-i18n="mark_red"></button>
+      </div>
+      <div class="da-group da-center">
+        <button class="btn ghost" id="closeDetail2" data-i18n="close"></button>
+      </div>
+      <div class="da-group da-right">
+        <button class="btn" id="saveBtn" data-i18n="save"></button>
+        <button class="btn" id="saveNextBtn" data-i18n="save_next"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="chunkModal">
+  <div class="drawer" style="width:1200px;max-height:92vh">
+    <button class="close" id="closeChunk">&times;</button>
+    <h3 id="chunkTitle">Chunk</h3>
+    <div class="detail-text" id="chunkFull"></div>
+    <div class="drawer-actions">
+      <button class="btn ghost" id="chunkPrev">← Previous</button>
+      <button class="btn ghost" id="chunkNext">Next →</button>
+      <button class="btn" id="chunkClose2">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const I18N = {
+    en: {
+      eyebrow: "Chinese Minority SFT Data Factory",
+      subtitle: "Choose one task, chunk for that task, generate SFT pairs, then review and export.",
+      step1: "Task & Language", step1s: "Choose one task and one language",
+      step2: "Data & Chunk", step2s: "Upload, parse, and chunk one document",
+      step3: "Generate", step3s: "Generate Instruction and Output",
+      step4: "Results", step4s: "Review and export",
+      p1: "Task & Language", p1s: "Configure one run. Each run targets exactly one language and one task family.",
+      run_config: "Run configuration", run_contract: "Run contract", output_contract: "Output contract", chunk_target: "Chunk target",
+      new_run: "New run", new_run_hint: "Reset this workspace and start a new run",
+      run_contract_note: "One language · one task family · one Instruction/Output pair per chunk",
+      contract_pair: "One chunk → one Instruction/Output pair", contract_language: "Target language only",
+      contract_failures: "Failed chunks are flagged for review",
+      guarantee_input: "Input", guarantee_input_v: "one document per run",
+      guarantee_review: "Review", guarantee_review_v: "keep / discard before export",
+      guarantee_export: "Export", guarantee_export_v: "SFT dataset",
+      gsje_note: "GSJE is offline; the online step uses the distilled generator.",
+      showing_chunks: "Showing {shown} of {total} chunks",
+      language: "Language", tibetan: "Tibetan", mongolian: "Mongolian", uyghur: "Uyghur",
+      task: "Task", fact_detail: "Fact-Detail", logical: "Logical-Reasoning", unanswerable: "Unanswerable",
+      fact_desc: "Extract concrete entities, attributes, names, and explicit details from the source.",
+      logical_desc: "Ask for causal analysis, summarization, or integration across sentences.",
+      unanswerable_desc: "Ask about a real entity but a detail that is absent from the source.",
+      fact_mini: "Shorter evidence units", logical_mini: "Longer evidence units", unanswerable_mini: "Entity-rich evidence units",
+      backend: "Generation backend", connected: "Connected", run_plan: "Run plan",
+      default_unit: "Default unit", syllables: "Syllables", default_target: "Default target",
+      pipeline1: "Task", pipeline2: "Chunk", pipeline3: "Generate", pipeline4: "Review",
+      pipeline_note: "One task per run. No task mixing.",
+      p1_note: "This run will use a Fact-Detail chunk profile. Logical-Reasoning and Unanswerable are separate runs.",
+      p1_note_fact: "This run uses the Fact-Detail profile for the selected language. Each chunk yields one Instruction/Output pair of concrete facts from the source.",
+      p1_note_logical: "This run uses the Logical-Reasoning profile for the selected language. Each chunk yields one reasoning Instruction/Output pair derived from the source.",
+      p1_note_unanswerable: "This run uses the Unanswerable profile for the selected language. Each chunk yields one Instruction/Output pair whose answer is not stated in the source.",
+      continue_chunk: "Continue to data & chunk",
+      p2: "Data & Chunk", p2s: "Upload one document, parse it, and chunk it for the selected task.",
+      choose_doc: "Choose document", no_file: "No file selected", waiting: "Waiting for file",
+      upload_tab: "Upload", paste_tab: "Paste text", parse_paste: "Parse text",
+    field_label: "JSON / JSONL / CSV fields", field_auto: "Auto-detect", field_hint: "Leave all unchecked for auto-detect", field_all: "Select all", field_clear: "Clear", re_extract: "Re-extract", re_extracting: "Extracting",
+      paste_placeholder: "Paste Tibetan, Mongolian, or Uyghur text here...", paste_empty: "Paste text first",
+      language_label: "Detected language", confidence: "100% confidence", format: "Format", file_format: "file format",
+      characters: "Characters", parsed_text: "parsed text", paragraph: "Paragraphs", paragraphs: "in this document",
+      encoding: "Encoding", text: "text", task_params: "Task-conditioned parameters",
+      script_preview: "Script preview", words: "Words",
+      target: "Target", min: "Min", max: "Max", unit_est: "Unit: syllables - estimated 800-1,050 characters per chunk",
+      unit_est_words: "Unit: words - estimated 700-1,000 characters per chunk",
+      chunk_target_hint: "target length", min_hint: "minimum", max_hint: "maximum",
+      chunks: "Chunks", from_doc: "from this document", per_chunk: "per chunk", warnings: "Warnings", validated: "validated",
+      chunk_btn: "Chunk document", no_chunks: "Upload a document to parse it.", back: "Back",
+      continue_generate: "Continue to generate",
+      p3: "Generate", p3s: "Generate Instruction and Output for the selected task. No other task is generated.",
+      chunk_profile: "Chunk profile", status: "Status", ready: "Ready",
+      api_not_connected: "Not connected", api_connecting: "Connecting...",
+      api_connected: "Connected successfully", api_failed: "Connection failed",
+      offline_mode: "Preview mode — no model API",
+      generation: "Fact-Detail generation", generation_tpl: "{task} generation",
+      api_note: "Generation requires a connected MiLoom API; preview mode only loads bundled examples.",
+      parsed_pairs: "Parsed Instruction/Output pairs", failed_records: "Failed records", language_filter: "Language filter",
+      tibetan_only: "Tibetan only", mongolian_only: "Mongolian only", uyghur_only: "Uyghur only",
+      generate_api: "Generate with MiLoom API", view_results: "View results",
+      p3_note: "The generation step uses the selected task and the chunk set from the previous screen.",
+      p4: "Results", p4s: "Review the generated Fact-Detail data, then export this run.",
+      p4s_tpl: "Review the generated {task} data, then export this run.",
+      generated: "Generated", approved: "Approved", source: "Source", instruction: "Instruction", output: "Output",
+      detail_title: "Record detail", save: "Save", mark_red: "Discard", close: "Close",
+      save_next: "Save and Next", save_discard: "Discard and Next",
+      approved_status: "Approved", pending_status: "Pending", rejected_status: "Rejected",
+      export: "Export", export_jsonl: "Export JSONL", export_results: "Export Results",
+      no_approved: "No approved records to export", exported: "Exported {count} approved records",
+      loaded_run: "Completed run loaded", parsed_done: "Parsed", imported_ok: "Imported successfully", chunked_done: "Chunked", error: "Error",
+      showing: "Showing", approved_word: "approved", pending_word: "pending", rejected_word: "rejected", records_word: "records"
+    },
+    zh: {
+      eyebrow: "中国少数民族 SFT 数据工厂",
+      subtitle: "选择一个任务，为该任务切分文本，生成 SFT 数据，然后审阅并导出。",
+      step1: "任务与语言", step1s: "选择一个任务和一种语言",
+      step2: "数据与切分", step2s: "上传、解析并切分一篇文档",
+      step3: "生成", step3s: "生成 Instruction 与 Output",
+      step4: "结果", step4s: "审阅并导出",
+      p1: "任务与语言", p1s: "配置一次运行。每次只使用一种语言和一个任务类型。",
+      run_config: "运行配置", run_contract: "运行约定", output_contract: "输出约定", chunk_target: "切块目标",
+      new_run: "新建任务", new_run_hint: "重置当前工作区，开始新的生成任务",
+      run_contract_note: "一种语言 · 一个任务类别 · 每个块生成一组 Instruction/Output",
+      contract_pair: "一个块 → 一组 Instruction/Output", contract_language: "仅使用目标语言",
+      contract_failures: "解析失败的块会被标记待复核",
+      guarantee_input: "输入", guarantee_input_v: "每次只处理一个文档",
+      guarantee_review: "审核", guarantee_review_v: "导出前保留 / 抛弃",
+      guarantee_export: "导出", guarantee_export_v: "SFT 数据",
+      gsje_note: "GSJE 离线运行；在线步骤使用蒸馏生成器。",
+      showing_chunks: "显示 {shown} / {total} 个块",
+      language: "语言", tibetan: "藏文", mongolian: "蒙古文", uyghur: "维吾尔文",
+      task: "任务", fact_detail: "事实细节", logical: "逻辑推理", unanswerable: "无法回答",
+      fact_desc: "从原文中抽取具体实体、属性、名称和明确细节。",
+      logical_desc: "要求因果分析、主旨总结或跨句整合。",
+      unanswerable_desc: "问题提到真实实体，但询问原文中没有的细节。",
+      fact_mini: "较短的证据单元", logical_mini: "较长的证据单元", unanswerable_mini: "实体丰富的证据单元",
+      backend: "生成后端", connected: "已连接", run_plan: "运行计划",
+      default_unit: "默认单位", syllables: "音节", default_target: "默认目标",
+      pipeline1: "任务", pipeline2: "切分", pipeline3: "生成", pipeline4: "审阅",
+      pipeline_note: "一次运行只做一个任务，不混合任务。",
+      p1_note: "本次运行使用事实细节切分配置。逻辑推理和无法回答是各自独立的运行。",
+      p1_note_fact: "本次运行使用所选语言的事实细节配置。每个切块生成一组基于原文具体事实的 Instruction/Output。",
+      p1_note_logical: "本次运行使用所选语言的逻辑推理配置。每个切块生成一组基于原文的逻辑推理 Instruction/Output。",
+      p1_note_unanswerable: "本次运行使用所选语言的无法回答配置。每个切块的答案在原文中并未给出。",
+      continue_chunk: "继续到数据与切分",
+      p2: "数据与切分", p2s: "上传一篇文档，解析后按当前任务切分。",
+      choose_doc: "选择文档", no_file: "未选择文件", waiting: "等待文件",
+      upload_tab: "上传", paste_tab: "粘贴文本", parse_paste: "解析文本",
+    field_label: "JSON / JSONL / CSV 字段", field_auto: "自动识别", field_hint: "不勾选＝自动识别", field_all: "全选", field_clear: "清空", re_extract: "重新提取", re_extracting: "提取中",
+      paste_placeholder: "在这里粘贴藏文、蒙古文或维吾尔文…", paste_empty: "请先粘贴文本",
+      language_label: "识别语言", confidence: "100% 置信度", format: "格式", file_format: "文件格式",
+      characters: "字符数", parsed_text: "解析文本", paragraph: "段落数", paragraphs: "本文档中",
+      encoding: "编码", text: "文本", task_params: "任务切分参数",
+      script_preview: "文字预览", words: "词",
+      target: "目标", min: "最小", max: "最大", unit_est: "单位：音节 - 每块约 800-1,050 字符",
+      unit_est_words: "单位：词 - 每块约 700-1,000 字符",
+      chunk_target_hint: "目标长度", min_hint: "最小长度", max_hint: "最大长度",
+      chunks: "切块数", from_doc: "来自当前文档", per_chunk: "每块", warnings: "警告", validated: "已校验",
+      chunk_btn: "切分文档", no_chunks: "上传文档后开始解析。", back: "返回",
+      continue_generate: "继续到生成",
+      p3: "生成", p3s: "为当前任务生成 Instruction 和 Output，不生成其他任务。",
+      chunk_profile: "切分配置", status: "状态", ready: "就绪",
+      api_not_connected: "未连接", api_connecting: "连接中...",
+      api_connected: "连接成功", api_failed: "连接失败",
+      offline_mode: "预览模式（未连接模型 API）",
+      generation: "事实细节生成", generation_tpl: "{task}生成",
+      api_note: "生成需要连接 MiLoom API；预览模式只加载预置示例。",
+      parsed_pairs: "已解析 Instruction/Output", failed_records: "失败记录", language_filter: "语言过滤",
+      tibetan_only: "仅藏文", mongolian_only: "仅蒙古文", uyghur_only: "仅维吾尔文",
+      generate_api: "用 MiLoom API 生成", view_results: "查看结果",
+      p3_note: "生成阶段使用上一步选定的任务和切块结果。",
+      p4: "结果", p4s: "审阅生成的事实细节数据，然后导出本次运行。",
+      p4s_tpl: "审阅生成的{task}数据，然后导出本次运行。",
+      generated: "已生成", approved: "已通过", source: "原文", instruction: "Instruction", output: "Output",
+      detail_title: "记录详情", save: "保存", mark_red: "抛弃", close: "关闭",
+      save_next: "保存并下一条", save_discard: "抛弃并下一条",
+      approved_status: "已通过", pending_status: "待审", rejected_status: "已抛弃",
+      export: "导出", export_jsonl: "导出 JSONL", export_results: "导出结果",
+      no_approved: "没有可导出的已通过记录", exported: "已导出 {count} 条已通过记录",
+      loaded_run: "已加载完整运行", parsed_done: "已解析", imported_ok: "导入成功！", chunked_done: "已切分", error: "错误",
+      showing: "显示", approved_word: "通过", pending_word: "待审", rejected_word: "抛弃", records_word: "条记录"
+    }
+  };
+
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  const params = new URLSearchParams(location.search);
+  const initial = Math.max(1, Math.min(4, Number(params.get("screen") || 1)));
+  let uiLang = params.get("lang") || localStorage.getItem("miloom.shot.lang") || "en";
+  if (!I18N[uiLang]) uiLang = "en";
+  if (location.pathname !== "/" || location.search || location.hash) {
+    history.replaceState(null, "", "/");
+  }
+  let filled = false;
+  let reached = initial;
+  const state = { filled: false, chunks: [], results: [], cache: new Map(), recordTexts: [], doc: null, text: "", meta: null, file: "BO_FD.json", lang: "bo", fields: [], field: null };
+  let bundledCells = null;
+  let bundledActive = false;
+  let detailIndex = -1;
+
+  const $ = (s) => document.querySelector(s);
+
+  const TASKS = {
+    fact_detail: { bo: { target: 260, min: 240, max: 280 }, mn: { target: 170, min: 150, max: 190 }, ug: { target: 140, min: 120, max: 160 } },
+    logical_reasoning: { bo: { target: 400, min: 380, max: 420 }, mn: { target: 240, min: 220, max: 260 }, ug: { target: 220, min: 200, max: 240 } },
+    unanswerable: { bo: { target: 300, min: 280, max: 320 }, mn: { target: 180, min: 160, max: 200 }, ug: { target: 160, min: 140, max: 180 } }
+  };
+  let currentTask = "fact_detail";
+  const TASK_LABEL = { fact_detail: "fact_detail", logical_reasoning: "logical", unanswerable: "unanswerable" };
+  const TASK_NOTE = { fact_detail: "p1_note_fact", logical_reasoning: "p1_note_logical", unanswerable: "p1_note_unanswerable" };
+
+  function taskProfile() {
+    return TASKS[currentTask][state.lang] || TASKS[currentTask].bo;
+  }
+
+  function getProfile() {
+    const num = (id, fallback) => Math.max(1, Number($(id).value) || fallback);
+    const d = taskProfile();
+    return {
+      target: num("#targetInput", d.target),
+      min: num("#minInput", d.min),
+      max: num("#maxInput", d.max),
+    };
+  }
+
+  function setProfile(profile) {
+    if (!profile) return;
+    $("#targetInput").value = profile.target;
+    $("#minInput").value = profile.min;
+    $("#maxInput").value = profile.max;
+    updateProfileLabels();
+  }
+
+  function updateTaskLabels() {
+    const label = t(TASK_LABEL[currentTask] || currentTask);
+    document.querySelectorAll(".task-name").forEach((el) => { el.textContent = label; });
+    const note = $("#runNote");
+    if (note) note.textContent = t(TASK_NOTE[currentTask] || ("p1_note_" + currentTask));
+    document.querySelectorAll(".gen-title").forEach((el) => { el.textContent = t("generation_tpl").replace("{task}", label); });
+    const p4s = $("#p4sText");
+    if (p4s) p4s.textContent = t("p4s_tpl").replace("{task}", label);
+  }
+
+  function selectTask(key) {
+    if (!TASKS[key]) return;
+    currentTask = key;
+    document.querySelectorAll(".task").forEach((el) => el.classList.toggle("on", el.dataset.task === key));
+    setProfile(taskProfile());
+    updateTaskLabels();
+    if (bundledActive) loadBundledCell();
+  }
+
+  function updateProfileLabels() {
+    const p = getProfile();
+    document.querySelectorAll(".profile-target").forEach((el) => { el.textContent = String(p.target); });
+    document.querySelectorAll(".profile-triplet").forEach((el) => { el.textContent = p.target + " / " + p.min + " / " + p.max; });
+    const est = $("#unitEst");
+    if (est) {
+      est.textContent = state.lang === "bo" ? t("unit_est") : t("unit_est_words");
+    }
+  }
+
+  document.querySelectorAll(".choice[data-lang]").forEach((el) => el.addEventListener("click", () => {
+    state.lang = el.dataset.lang;
+    if (bundledActive) { loadBundledCell(); return; }
+    setProfile(taskProfile());
+    updateLangLabels();
+    renderPreview();
+    renderChunks();
+  }));
+  const t = (k) => (I18N[uiLang] && I18N[uiLang][k]) || I18N.en[k] || k;
+
+  function applyI18n() {
+    document.documentElement.lang = uiLang === "zh" ? "zh-CN" : "en";
+    document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+    document.querySelectorAll("[data-i18n-title]").forEach((el) => { el.title = t(el.dataset.i18nTitle); });
+    document.querySelectorAll(".lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === uiLang));
+    renderChunks();
+    renderResults();
+    updateGenerateSummary();
+    updateProfileLabels();
+    updateTaskLabels();
+    updateLangLabels();
+    updateFieldSummary();
+    if (apiConnected) {
+      setApiStatus(true, apiMode === "mock" ? t("offline_mode") : t("api_connected") + (apiModelLabel ? " · " + apiModelLabel : ""));
+    } else {
+      setApiStatus(false, t("api_not_connected"));
+    }
+  }
+
+  function showScreen(n) {
+    document.querySelectorAll(".screen").forEach((el) => el.classList.toggle("on", Number(el.dataset.screen) === n));
+    document.querySelectorAll(".step").forEach((el) => {
+      const s = Number(el.dataset.step);
+      el.classList.toggle("on", s === n);
+      el.classList.toggle("done", s < n);
+      el.classList.toggle("locked", s > reached);
+    });
+    window.scrollTo(0, 0);
+    const tableScroll = document.querySelector(".table-scroll");
+    if (tableScroll) {
+      tableScroll.scrollTop = 0;
+      tableScroll.scrollLeft = 0;
+    }
+  }
+
+  function goScreen(n) {
+    n = Number(n);
+    if (n < 1 || n > 4) return;
+    if (n === 4 && !state.results.length) return;
+    if (!filled && n > reached && n !== reached + 1) return;
+    if (filled) reached = 4;
+    else if (n > reached) reached = n;
+    showScreen(n);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => goScreen(b.dataset.next)));
+  document.querySelectorAll(".step").forEach((el) => el.addEventListener("click", () => {
+    const n = Number(el.dataset.step);
+    if (n <= reached) goScreen(n);
+  }));
+  document.querySelectorAll(".task").forEach((el) => el.addEventListener("click", () => selectTask(el.dataset.task)));
+  ["#targetInput", "#minInput", "#maxInput"].forEach((sel) => {
+    const el = $(sel);
+    if (el) el.addEventListener("input", updateProfileLabels);
+  });
+
+  document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => {
+    uiLang = b.dataset.lang;
+    localStorage.setItem("miloom.shot.lang", uiLang);
+    applyI18n();
+  }));
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+  }
+
+  function setProgress(done, total, parsed, failed) {
+    const pct = total ? Math.round(done * 100 / total) : 0;
+    $("#genLabel").textContent = done + " / " + total;
+    $("#genBar").style.width = pct + "%";
+    $("#genParsed").textContent = String(parsed);
+    $("#genFailed").textContent = String(failed);
+    $("#gChunks").textContent = String(total);
+    $("#gStatus").textContent = done && done === total ? t("ready") : t("ready");
+  }
+
+  function updateGenerateSummary() {
+    $("#gChunks").textContent = String(state.chunks.length);
+    $("#genLabel").textContent = state.results.length + " / " + state.chunks.length;
+    $("#genBar").style.width = (state.chunks.length ? Math.round(state.results.length * 100 / state.chunks.length) : 0) + "%";
+    $("#genParsed").textContent = String(state.results.length);
+    $("#genFailed").textContent = "0";
+    $("#gStatus").textContent = state.results.length ? t("ready") : t("ready");
+    $("#generateBtn").disabled = state.filled || !state.chunks.length || apiMode !== "vllm" || !apiConnected;
+    $("#viewResultsBtn").disabled = !state.results.length;
+  }
+
+  function scriptClass(el, lang) {
+    if (!el) return;
+    el.classList.remove("text-bo", "text-mn", "text-ug", "text-auto");
+    el.classList.add(lang === "bo" ? "text-bo" : lang === "mn" ? "text-mn" : lang === "ug" ? "text-ug" : "text-auto");
+    if (lang === "ug") el.setAttribute("dir", "rtl");
+    else el.removeAttribute("dir");
+  }
+
+  function updateLangLabels() {
+    const key = state.lang === "mn" ? "mongolian" : state.lang === "ug" ? "uyghur" : "tibetan";
+    document.querySelectorAll(".run-lang").forEach((el) => (el.textContent = t(key)));
+    const filterEl = $("#langFilterVal");
+    if (filterEl) filterEl.textContent = t(key + "_only");
+    const unitKey = state.lang === "bo" ? "syllables" : "words";
+    document.querySelectorAll(".run-unit").forEach((el) => (el.textContent = t(unitKey)));
+    document.querySelectorAll(".choice").forEach((el) => el.classList.toggle("on", el.dataset.lang === state.lang));
+    const est = $("#unitEst");
+    if (est) {
+      est.textContent = state.lang === "bo" ? t("unit_est") : t("unit_est_words");
+    }
+  }
+
+  function renderPreview() {
+    const card = $("#previewCard");
+    const box = $("#textPreview");
+    if (!card || !box) return;
+    const text = state.text || "";
+    if (!text) {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+    box.textContent = text;
+    scriptClass(box, state.lang);
+    const chars = $("#previewChars");
+    if (chars) chars.textContent = text.length.toLocaleString("en-US") + " chars";
+  }
+
+  function renderChunks() {
+    const list = $("#chunkList");
+    const shownChunks = state.chunks.length;
+    $("#chunkShowing").textContent = t("showing_chunks").replace("{shown}", String(shownChunks)).replace("{total}", String(state.chunks.length));
+    if (!state.chunks.length) {
+      list.innerHTML = '<div class="empty">' + esc(t("no_chunks")) + "</div>";
+      return;
+    }
+    const txClass = state.lang === "mn" ? "tx mn" : state.lang === "ug" ? "tx ug" : "tx";
+    const previewLen = state.lang === "mn" ? 400 : 180;
+    list.classList.toggle("is-mn", state.lang === "mn");
+    list.classList.toggle("is-ug", state.lang === "ug");
+    list.innerHTML = state.chunks.map((c, i) =>
+      '<div class="chunk" data-index="' + i + '"><div class="ch">chunk ' + String(i + 1).padStart(2, "0") +
+      " &middot; " + c.text.length + " chars</div><div class=\"" + txClass + "\">" + esc(c.text.slice(0, previewLen)) + "</div></div>"
+    ).join("");
+  }
+
+  let chunkViewIndex = -1;
+
+  function chunkScriptClass(el, lang) {
+    el.className = "detail-text";
+    if (lang === "bo") el.classList.add("tib");
+    else if (lang === "mn") el.classList.add("mn");
+    else if (lang === "ug") el.classList.add("ug");
+  }
+
+  function openChunkView(i) {
+    if (!state.chunks.length) return;
+    i = Math.max(0, Math.min(state.chunks.length - 1, i));
+    chunkViewIndex = i;
+    const c = state.chunks[i];
+    $("#chunkTitle").textContent = "Chunk " + (i + 1) + " / " + state.chunks.length;
+    const box = $("#chunkFull");
+    box.textContent = c.text;
+    chunkScriptClass(box, state.lang);
+    if (state.lang === "mn") {
+      box.onwheel = (e) => {
+        if (e.deltaY) {
+          box.scrollLeft += e.deltaY;
+          e.preventDefault();
+        }
+      };
+    } else {
+      box.onwheel = null;
+    }
+    $("#chunkPrev").disabled = i <= 0;
+    $("#chunkNext").disabled = i >= state.chunks.length - 1;
+    box.scrollTop = 0;
+    box.scrollLeft = 0;
+    const chunkDrawer = document.querySelector("#chunkModal .drawer");
+    if (chunkDrawer) chunkDrawer.scrollTop = 0;
+    $("#chunkModal").classList.add("on");
+  }
+
+  $("#closeChunk").addEventListener("click", () => $("#chunkModal").classList.remove("on"));
+  $("#chunkClose2").addEventListener("click", () => $("#chunkModal").classList.remove("on"));
+  $("#chunkModal").addEventListener("click", (e) => {
+    if (e.target.id === "chunkModal") $("#chunkModal").classList.remove("on");
+  });
+  $("#chunkPrev").addEventListener("click", () => openChunkView(chunkViewIndex - 1));
+  $("#chunkNext").addEventListener("click", () => openChunkView(chunkViewIndex + 1));
+  $("#chunkList").addEventListener("click", (e) => {
+    const card = e.target.closest(".chunk");
+    if (card) openChunkView(Number(card.dataset.index));
+  });
+
+  function statusLabel(s) {
+    return s === "approved" ? t("approved_status") : s === "rejected" ? t("rejected_status") : t("pending_status");
+  }
+
+  function renderResults() {
+    const rows = $("#resultRows");
+    const total = state.results.length;
+    const approved = state.results.filter((r) => r.status === "approved").length;
+    $("#resGenerated").textContent = String(total);
+    $("#resApproved").textContent = approved + " / " + total;
+    if ($("#exportResultsBtn")) $("#exportResultsBtn").disabled = approved === 0;
+    $("#resultFooter").textContent = t("showing") + " " + total + " " + t(TASK_LABEL[currentTask] || currentTask) + " " + t("records_word") + " - " +
+      approved + " " + t("approved_word") + ", " + (total - approved) + " " + t("pending_word");
+    rows.innerHTML = state.results.map((r, i) => {
+      const cls = r.status === "rejected" ? "rejected-row" : "";
+      const ucls = detailScriptClass(r.instruction || r.output || r.source_text || "");
+      const qcls = "q" + (ucls ? " " + ucls : "");
+      const scls = "src" + (ucls ? " " + ucls : "");
+      return "<tr class=\"" + cls + "\" data-row=\"" + i + "\"><td>" + (i + 1) +
+        "</td><td class=\"" + scls + "\"><div class=\"src-clamp\">" + esc(r.source_text || "") + "</div></td>" +
+        "<td class=\"" + qcls + "\">" + esc(r.instruction || "") + "</td><td class=\"" + qcls + "\">" + esc(r.output || "") +
+        "</td><td><span class=\"pill " + (r.status === "pending" ? "pending" : r.status === "rejected" ? "rejected" : "") + "\">" +
+        statusLabel(r.status) + "</span></td></tr>";
+    }).join("");
+    document.querySelectorAll("[data-row]").forEach((tr) => tr.addEventListener("click", () => openDetail(Number(tr.dataset.row))));
+  }
+
+  function detailScriptClass(text) {
+    if (/[\u1800-\u18AF]|\u{11660}-\u{1167F}/u.test(text || "")) return "mn";
+    if (/[\u0F00-\u0FFF]/u.test(text || "")) return "tib";
+    if (/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/u.test(text || "")) return "ug";
+    return "";
+  }
+
+  function setDetailText(selector, text) {
+    const el = $(selector);
+    if (!el) return;
+    el.textContent = text || "";
+    el.classList.remove("tib", "mn", "ug");
+    const cls = detailScriptClass(text);
+    if (cls) el.classList.add(cls);
+  }
+
+  function openDetail(i) {
+    detailIndex = i;
+    const r = state.results[i];
+    if (!r) return;
+    setDetailText("#detailSource", r.source_text);
+    setDetailText("#detailInstruction", r.instruction);
+    setDetailText("#detailOutput", r.output);
+    $("#detailModal").classList.add("on");
+    const resetDetailScroll = () => {
+      const drawer = document.querySelector("#detailModal .drawer");
+      if (drawer) drawer.scrollTop = 0;
+      document.querySelectorAll("#detailModal .detail-text").forEach((el) => {
+        el.scrollTop = 0;
+        el.scrollLeft = 0;
+      });
+    };
+    resetDetailScroll();
+    requestAnimationFrame(resetDetailScroll);
+  }
+
+  function closeDetail() { $("#detailModal").classList.remove("on"); }
+
+  [["#detailInstruction", "instruction"], ["#detailOutput", "output"]].forEach(([sel, key]) => {
+    const el = $(sel);
+    if (!el) return;
+    const sync = () => {
+      if (detailIndex < 0) return;
+      const r = state.results[detailIndex];
+      if (!r) return;
+      r[key] = el.textContent;
+    };
+    const stop = () => {
+      if (!el.getAttribute("contenteditable")) return;
+      sync();
+      el.removeAttribute("contenteditable");
+      renderResults();
+    };
+    el.addEventListener("dblclick", () => {
+      if (el.getAttribute("contenteditable")) return;
+      el.setAttribute("contenteditable", "plaintext-only");
+      el.setAttribute("spellcheck", "false");
+      el.focus();
+    });
+    el.addEventListener("input", sync);
+    el.addEventListener("blur", stop);
+  });
+
+  $("#closeDetail").addEventListener("click", closeDetail);
+  $("#closeDetail2").addEventListener("click", closeDetail);
+  $("#detailModal").addEventListener("click", (e) => { if (e.target.id === "detailModal") closeDetail(); });
+  $("#saveBtn").addEventListener("click", () => {
+    if (detailIndex >= 0 && state.results[detailIndex]) state.results[detailIndex].status = "approved";
+    closeDetail(); renderResults();
+  });
+  $("#markRedBtn").addEventListener("click", () => {
+    if (detailIndex >= 0 && state.results[detailIndex]) state.results[detailIndex].status = "rejected";
+    closeDetail(); renderResults();
+  });
+  $("#saveNextBtn").addEventListener("click", () => {
+    if (detailIndex >= 0 && state.results[detailIndex]) state.results[detailIndex].status = "approved";
+    const next = detailIndex + 1;
+    renderResults();
+    if (next < state.results.length) openDetail(next);
+    else closeDetail();
+  });
+  $("#saveDiscardBtn").addEventListener("click", () => {
+    if (detailIndex >= 0 && state.results[detailIndex]) state.results[detailIndex].status = "rejected";
+    const next = detailIndex + 1;
+    renderResults();
+    if (next < state.results.length) openDetail(next);
+    else closeDetail();
+  });
+
+  function loadFilled(run) {
+    state.chunks = run.chunks || [];
+    state.results = (run.results || []).map((r) => ({ ...r, status: r.status || "pending" }));
+    state.meta = run.meta || {};
+    state.file = run.file || "BO_FD.json";
+    state.lang = run.lang || state.lang || "bo";
+    if (run.task && TASKS[run.task]) currentTask = run.task;
+    state.text = state.chunks.map((c) => c.text || "").join("\n\n");
+    state.filled = true;
+    filled = true;
+    detailIndex = -1;
+    hideFieldSelect();
+    document.body.classList.add("filled-preview");
+    reached = 4;
+    document.querySelectorAll(".choice").forEach((el) => el.classList.toggle("on", el.dataset.lang === state.lang));
+    document.querySelectorAll(".task").forEach((el) => el.classList.toggle("on", el.dataset.task === currentTask));
+    setProfile(taskProfile());
+    updateTaskLabels();
+    applyDetectedLanguage({ language: { lang: state.lang, confidence: 1 } });
+    $("#fileName").textContent = state.file;
+    $("#parseState").textContent = t("loaded_run");
+    $("#chooseFile").disabled = false;
+    $("#chunkBtn").disabled = false;
+    $("#toGenerateBtn").disabled = state.chunks.length === 0;
+    $("#s2format").textContent = state.meta.format || "json";
+    $("#s2chars").textContent = (state.meta.chars || 0).toLocaleString("en-US");
+    $("#s2records").textContent = state.meta.records || state.chunks.length;
+    $("#s2encoding").textContent = (state.meta.encoding || "utf-8").toUpperCase();
+    updateChunkStats();
+    updateGenerateSummary();
+    updateLangLabels();
+    renderPreview();
+    renderChunks();
+    renderResults();
+    updateProfileLabels();
+  }
+
+  function exitBundledMode() {
+    if (!bundledActive && !state.filled) return;
+    bundledActive = false;
+    filled = false;
+    state.filled = false;
+    document.body.classList.remove("filled-preview");
+  }
+
+  function loadBundledCell() {
+    if (!bundledCells) return false;
+    const cell = bundledCells[state.lang + "_" + currentTask];
+    if (!cell) return false;
+    bundledActive = true;
+    loadFilled(cell);
+    state.results.forEach((r) => { r.status = "pending"; });
+    renderResults();
+    updateGenerateSummary();
+    return true;
+  }
+
+  async function loadBundledExamples() {
+    try {
+      const res = await fetch("/api/examples", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && data.cells && Object.keys(data.cells).length) {
+        bundledCells = data.cells;
+        loadBundledCell();
+      }
+    } catch (e) {}
+  }
+
+  function updateChunkStats() {
+    const lens = state.chunks.map((c) => c.text.length);
+    $("#chunkCount").textContent = String(state.chunks.length);
+    $("#chunkRange").textContent = lens.length ? Math.min(...lens) + "-" + Math.max(...lens) : "-";
+    $("#warnCount").textContent = String(state.chunks.reduce((n, c) => n + (c.warnings || []).length, 0));
+  }
+
+  function selectedFields() {
+    return [...document.querySelectorAll("#fieldChecks input[type=checkbox]:checked")].map((el) => el.value);
+  }
+
+  function updateFieldSummary() {
+    const btn = $("#fieldMenuBtn");
+    if (!btn) return;
+    const sel = selectedFields();
+    const label = sel.length ? sel.join(", ") : t("field_auto");
+    btn.textContent = label;
+    btn.title = label;
+  }
+
+  function setFieldMenuOpen(open) {
+    const menu = $("#fieldMenu");
+    if (menu) menu.hidden = !open;
+    const btn = $("#fieldMenuBtn");
+    if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+
+  function hideFieldSelect() {
+    state.fields = [];
+    state.field = null;
+    const row = $("#fieldRow");
+    if (row) row.hidden = true;
+    const checks = $("#fieldChecks");
+    if (checks) checks.innerHTML = "";
+    setFieldMenuOpen(false);
+    const btn = $("#reExtractBtn");
+    if (btn) btn.disabled = true;
+    const st = $("#fieldState");
+    if (st) st.textContent = "";
+    updateFieldSummary();
+  }
+
+  function setFieldOptions(fields, selected) {
+    const list = (fields || []).filter((f) => typeof f === "string" && f.trim());
+    const selectedList = Array.isArray(selected) ? selected : (selected ? [selected] : []);
+    state.fields = list;
+    state.field = selectedList.length ? selectedList : null;
+    const row = $("#fieldRow");
+    const checks = $("#fieldChecks");
+    const btn = $("#reExtractBtn");
+    const st = $("#fieldState");
+    if (!row || !checks) return;
+    if (!list.length) {
+      row.hidden = true;
+      checks.innerHTML = "";
+      setFieldMenuOpen(false);
+      if (btn) btn.disabled = true;
+      updateFieldSummary();
+      return;
+    }
+    checks.innerHTML = list.map((f) => {
+      const isOn = selectedList.includes(f);
+      return '<label class="field-option' + (isOn ? " on" : "") + '"><input type="checkbox" value="' +
+        esc(f) + '"' + (isOn ? " checked" : "") + "><span>" + esc(f) + "</span></label>";
+    }).join("");
+    if (btn) btn.disabled = false;
+    if (st) st.textContent = "";
+    setFieldMenuOpen(false);
+    updateFieldSummary();
+    const mode = document.querySelector(".source-tab.on")?.dataset.source || "upload";
+    row.hidden = mode !== "upload";
+  }
+
+  async function reExtractCurrentField() {
+    if (!state.doc || !state.meta || !state.fields.length) return;
+    const fields = selectedFields();
+    setFieldMenuOpen(false);
+    const btn = $("#reExtractBtn");
+    if (btn) btn.disabled = true;
+    $("#fieldState").textContent = t("re_extracting") + "...";
+    try {
+      const res = await fetch("/api/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ doc_id: state.doc, fields }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Extract failed");
+      state.text = data.text || "";
+      state.meta = data.meta || {};
+      state.recordTexts = [];
+      state.chunks = [];
+      state.results = [];
+      state.field = fields.length ? fields : null;
+      renderResults();
+      applyDetectedLanguage(data);
+      updateLangLabels();
+      renderPreview();
+      $("#s2format").textContent = data.meta.format || $("#s2format").textContent || "-";
+      $("#s2chars").textContent = (data.meta.chars || 0).toLocaleString("en-US");
+      $("#s2records").textContent = (data.meta.paragraphs ?? data.meta.records ?? "-");
+      $("#s2encoding").textContent = (data.meta.encoding || "-").toUpperCase();
+      $("#fieldState").textContent = t("imported_ok");
+      $("#chunkBtn").disabled = !state.text;
+      $("#toGenerateBtn").disabled = true;
+      updateChunkStats();
+      setProgress(0, 0, 0, 0);
+      renderChunks();
+    } catch (e) {
+      $("#fieldState").textContent = t("error") + ": " + (e.message || "");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+  const reExtractBtnEl = $("#reExtractBtn");
+  if (reExtractBtnEl) reExtractBtnEl.addEventListener("click", reExtractCurrentField);
+  const fieldChecksEl = $("#fieldChecks");
+  if (fieldChecksEl) fieldChecksEl.addEventListener("change", (e) => {
+    const input = e.target;
+    if (input && input.type === "checkbox") {
+      const option = input.closest(".field-option");
+      if (option) option.classList.toggle("on", input.checked);
+      updateFieldSummary();
+    }
+  });
+  const fieldMenuBtnEl = $("#fieldMenuBtn");
+  if (fieldMenuBtnEl) fieldMenuBtnEl.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const menu = $("#fieldMenu");
+    if (menu) setFieldMenuOpen(menu.hidden);
+  });
+  const fieldSelectAllEl = $("#fieldSelectAll");
+  if (fieldSelectAllEl) fieldSelectAllEl.addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.querySelectorAll("#fieldChecks input[type=checkbox]").forEach((c) => {
+      c.checked = true;
+      const option = c.closest(".field-option");
+      if (option) option.classList.add("on");
+    });
+    updateFieldSummary();
+  });
+  const fieldClearAllEl = $("#fieldClearAll");
+  if (fieldClearAllEl) fieldClearAllEl.addEventListener("click", (e) => {
+    e.stopPropagation();
+    document.querySelectorAll("#fieldChecks input[type=checkbox]").forEach((c) => {
+      c.checked = false;
+      const option = c.closest(".field-option");
+      if (option) option.classList.remove("on");
+    });
+    updateFieldSummary();
+  });
+  document.addEventListener("click", (e) => {
+    const wrap = $("#fieldMenuWrap");
+    if (wrap && !wrap.contains(e.target)) setFieldMenuOpen(false);
+  });
+
+  function setSourceMode(mode) {
+    document.querySelectorAll(".source-tab").forEach((el) => el.classList.toggle("on", el.dataset.source === mode));
+    $("#pastePanel").hidden = mode !== "paste";
+    $(".upload-row").hidden = mode !== "upload";
+    const fr = $("#fieldRow");
+    if (fr) fr.hidden = mode !== "upload" || !state.fields.length;
+  }
+  document.querySelectorAll(".source-tab").forEach((el) => el.addEventListener("click", () => setSourceMode(el.dataset.source)));
+
+  function applyDetectedLanguage(payload) {
+    const lang = payload.language || {};
+    const names = { bo: "Tibetan", mn: "Mongolian", ug: "Uyghur", zh: "Chinese", en: "English", mixed: "Mixed" };
+    state.detected = lang.lang || "";
+    $("#s2lang").textContent = names[lang.lang] || "Unknown";
+    const conf = $("#s2conf");
+    if (conf) {
+      const mismatch = state.detected && state.lang && state.detected !== state.lang && ["bo", "mn", "ug"].includes(state.detected);
+      conf.textContent = (lang.confidence != null ? Math.round(lang.confidence * 100) + "% confidence" : "") +
+        (mismatch ? " · selected " + names[state.lang] : "");
+    }
+  }
+
+  $("#parsePasteBtn").addEventListener("click", async () => {
+    const text = $("#pasteText").value.trim();
+    if (!text) {
+      $("#pasteState").textContent = t("paste_empty");
+      return;
+    }
+    exitBundledMode();
+    $("#pasteState").textContent = t("parsed_done") + "...";
+    try {
+      const res = await fetch("/api/parse_text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Parse failed");
+      state.doc = data.doc_id;
+      state.text = data.text || "";
+      state.meta = data.meta || {};
+      state.recordTexts = [];
+      state.chunks = [];
+      state.results = [];
+      hideFieldSelect();
+      renderResults();
+      state.text = data.text || state.text || "";
+      $("#s2format").textContent = data.meta.format || "text";
+      $("#s2chars").textContent = (data.meta.chars || 0).toLocaleString("en-US");
+      $("#s2records").textContent = (data.meta.paragraphs ?? data.meta.records ?? 1);
+      $("#s2encoding").textContent = (data.meta.encoding || "utf-8").toUpperCase();
+      $("#parseState").textContent = t("imported_ok");
+      $("#pasteState").textContent = t("imported_ok");
+      const ta = $("#pasteText");
+      if (ta && data.text) ta.value = data.text;
+      applyDetectedLanguage(data);
+      updateLangLabels();
+      renderPreview();
+      $("#chunkBtn").disabled = false;
+      $("#toGenerateBtn").disabled = true;
+      updateChunkStats();
+      setProgress(0, 0, 0, 0);
+      renderChunks();
+    } catch (e) {
+      $("#pasteState").textContent = e.message || t("error");
+    }
+  });
+
+  $("#chooseFile").addEventListener("click", () => $("#fileInput").click());
+  $("#fileInput").addEventListener("change", async () => {
+    const file = $("#fileInput").files[0];
+    if (!file) return;
+    exitBundledMode();
+    $("#fileName").textContent = file.name;
+    $("#parseState").textContent = t("parsed_done") + "...";
+    let recordTexts = [];
+    try {
+      const parsedFile = JSON.parse(await file.text());
+      if (Array.isArray(parsedFile.records)) {
+        recordTexts = parsedFile.records.map((r) => r && r.text).filter((x) => typeof x === "string" && x.trim());
+      }
+    } catch (e) {}
+    const fd = new FormData();
+    fd.append("file", file);
+    try {
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Upload failed");
+      state.doc = data.doc_id;
+      state.text = data.text || "";
+      state.meta = data.meta || {};
+      state.recordTexts = recordTexts;
+      state.chunks = [];
+      state.results = [];
+      renderResults();
+      applyDetectedLanguage(data);
+      updateLangLabels();
+      renderPreview();
+      $("#s2format").textContent = data.meta.format || "-";
+      $("#s2chars").textContent = (data.meta.chars || 0).toLocaleString("en-US");
+      $("#s2records").textContent = (data.meta.paragraphs ?? data.meta.records ?? "-");
+      $("#s2encoding").textContent = (data.meta.encoding || "-").toUpperCase();
+      $("#parseState").textContent = t("imported_ok");
+      setFieldOptions(data.meta && data.meta.fields, "");
+      $("#chunkBtn").disabled = false;
+      $("#toGenerateBtn").disabled = true;
+      updateChunkStats();
+      setProgress(0, 0, 0, 0);
+      renderChunks();
+    } catch (e) {
+      state.doc = null;
+      state.text = "";
+      state.meta = null;
+      state.recordTexts = [];
+      state.chunks = [];
+      state.results = [];
+      hideFieldSelect();
+      renderResults();
+      renderPreview();
+      updateChunkStats();
+      setProgress(0, 0, 0, 0);
+      renderChunks();
+      $("#s2format").textContent = "-";
+      $("#s2chars").textContent = "-";
+      $("#s2records").textContent = "-";
+      $("#s2encoding").textContent = "-";
+      $("#chunkBtn").disabled = true;
+      $("#toGenerateBtn").disabled = true;
+      $("#parseState").textContent = t("error") + ": " + (e.message || "");
+      $("#chunkList").innerHTML = '<div class="empty">' + esc(e.message) + "</div>";
+    }
+  });
+
+  $("#chunkBtn").addEventListener("click", async () => {
+    if (!state.text) return;
+    exitBundledMode();
+    const prof = getProfile();
+    $("#chunkBtn").disabled = true;
+    try {
+      const chunkOne = async (text) => {
+        const res = await fetch("/api/chunk", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, lang: state.lang || "bo", target: prof.target, min_units: prof.min, max_units: prof.max, mode: "auto" })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Chunk failed");
+        return data.chunks || [];
+      };
+      let chunks = [];
+      if (state.recordTexts.length) {
+        for (let i = 0; i < state.recordTexts.length; i += 10) {
+          const groups = await Promise.all(state.recordTexts.slice(i, i + 10).map(chunkOne));
+          chunks.push(...groups.flat());
+        }
+      } else {
+        chunks = await chunkOne(state.text);
+      }
+      state.chunks = chunks;
+      state.results = [];
+      renderResults();
+      updateChunkStats();
+      $("#toGenerateBtn").disabled = state.chunks.length === 0;
+      setProgress(0, state.chunks.length, 0, 0);
+      renderChunks();
+      updateGenerateSummary();
+    } catch (e) {
+      $("#chunkList").innerHTML = '<div class="empty">' + esc(e.message) + "</div>";
+    } finally {
+      $("#chunkBtn").disabled = false;
+    }
+  });
+
+  const API_TASK = { fact_detail: "fact", logical_reasoning: "logic", unanswerable: "jd" };
+
+  let SAMPLING = { temperature: 2.0, max_tokens: 1024, mn_max_tokens: 1536 };
+  fetch("/api/config").then((r) => r.json()).then((c) => {
+    if (c && c.sampling) SAMPLING = Object.assign(SAMPLING, c.sampling);
+  }).catch(() => {});
+
+  function maxTokensFor(lang, boost) {
+    const base = lang === "mn" ? (SAMPLING.mn_max_tokens || SAMPLING.max_tokens) : SAMPLING.max_tokens;
+    return Math.round((base || 1024) * (boost || 1));
+  }
+
+  async function generateOnce(chunk, maxTokens) {
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: chunk.text,
+        lang: state.lang || "bo",
+        task: API_TASK[currentTask] || "fact",
+        temperature: SAMPLING.temperature,
+        max_tokens: maxTokens,
+      }),
+    });
+    if (!res.ok || !res.body) {
+      let msg = "Generate failed";
+      try { msg = (await res.json()).error || msg; } catch (e) {}
+      throw new Error(msg);
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let raw = "";
+    let parsed = null;
+    let streamError = null;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() || "";
+      for (const line of lines) {
+        const text = line.trim();
+        if (!text.startsWith("data:")) continue;
+        let ev;
+        try { ev = JSON.parse(text.slice(5).trim()); } catch (e) { continue; }
+        if (ev.error) streamError = ev.error;
+        if (ev.chunk) raw += ev.chunk;
+        if (ev.parsed && ev.parsed.question && ev.parsed.answer) parsed = ev.parsed;
+      }
+    }
+    if (streamError) throw new Error(streamError);
+    return { parsed, raw };
+  }
+
+  async function generateOneWithApi(chunk) {
+    let result = await generateOnce(chunk, maxTokensFor(state.lang));
+    if (!result.parsed) {
+      result = await generateOnce(chunk, maxTokensFor(state.lang, 1.5));
+    }
+    return result;
+  }
+
+  async function generateAllWithApi() {
+    if (apiMode !== "vllm" || !apiConnected) return;
+    const btn = $("#generateBtn");
+    btn.disabled = true;
+    state.results = [];
+    let failed = 0;
+    let finished = 0;
+    const total = state.chunks.length;
+    const CONCURRENCY = 8;
+    let cursor = 0;
+    setProgress(0, total, 0, 0);
+
+    async function worker() {
+      while (cursor < total) {
+        const i = cursor++;
+        const c = state.chunks[i];
+        try {
+          const gen = await generateOneWithApi(c);
+          const parsed = gen && gen.parsed;
+          if (parsed) {
+            state.results.push({
+              source_text: c.text,
+              instruction: parsed.question,
+              output: parsed.answer,
+              raw: gen.raw && gen.raw.trim() ? gen.raw : JSON.stringify({ question: parsed.question, answer: parsed.answer }),
+              status: "pending",
+              lang: state.lang,
+              task: currentTask,
+            });
+          } else {
+            failed += 1;
+          }
+        } catch (e) {
+          failed += 1;
+        }
+        finished += 1;
+        setProgress(finished, total, state.results.length, failed);
+        renderResults();
+      }
+    }
+
+    const workers = [];
+    for (let k = 0; k < Math.min(CONCURRENCY, total); k++) workers.push(worker());
+    await Promise.all(workers);
+
+    updateGenerateSummary();
+    renderResults();
+    btn.disabled = !state.chunks.length;
+  }
+
+  $("#generateBtn").addEventListener("click", () => {
+    if (!state.chunks.length || state.filled) return;
+    generateAllWithApi();
+  });
+
+  $("#viewResultsBtn").addEventListener("click", () => goScreen(4));
+
+  $("#exportResultsBtn").addEventListener("click", async () => {
+    const approved = state.results.filter((r) => r.status === "approved");
+    if (!approved.length) {
+      $("#resultFooter").textContent = t("no_approved");
+      return;
+    }
+    const btn = $("#exportResultsBtn");
+    btn.disabled = true;
+    try {
+      const res = await fetch("/api/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          records: approved.map((r) => ({
+            ...r,
+            lang: r.lang || state.lang,
+            task: r.task || currentTask,
+          })),
+          schema: $("#exportSchema").value,
+          file: $("#exportFile").value,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Export failed");
+      const a = document.createElement("a");
+      a.href = data.url;
+      a.download = data.filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      $("#resultFooter").textContent = t("exported").replace("{count}", String(data.count));
+    } catch (e) {
+      $("#resultFooter").textContent = e.message || t("error");
+    } finally {
+      btn.disabled = approved.length === 0;
+    }
+  });
+
+  function fillCache(records) {
+    (records || []).forEach((r) => {
+      const item = { instruction: r.instruction || r.question || "", output: r.output || r.answer || "" };
+      if (r.text) {
+        state.cache.set(r.text, item);
+        state.cache.set(r.text.trim(), item);
+      }
+    });
+  }
+
+  function setApiStatus(ok, text) {
+    const dot = $("#apiDot");
+    const status = $("#apiStatus");
+    if (dot) dot.classList.toggle("off", !ok);
+    if (status) {
+      status.textContent = text;
+      status.classList.toggle("bad", !ok);
+    }
+  }
+
+  let apiConnected = false;
+  let apiMode = null;
+  let apiModelLabel = "";
+
+  async function connectApi() {
+    setApiStatus(false, t("api_connecting"));
+    try {
+      const h = await fetch("/api/health", { cache: "no-store" }).then((r) => r.json());
+      const ok = h.mode === "vllm" && h.vllm && h.vllm.ok;
+      const models = (h.vllm && h.vllm.models) || [];
+      const modelLabel = models.map((m) => (m === "EMN" ? "MiLoom" : m)).join(", ");
+      apiMode = h.mode;
+      apiModelLabel = modelLabel;
+      if (h.mode === "mock") {
+        apiConnected = true;
+        setApiStatus(true, t("offline_mode"));
+      } else if (ok) {
+        apiConnected = true;
+        setApiStatus(true, t("api_connected") + (modelLabel ? " · " + modelLabel : ""));
+      } else {
+        apiConnected = false;
+        setApiStatus(false, t("api_failed") + (h.vllm && h.vllm.error ? " · " + h.vllm.error : ""));
+      }
+    } catch (e) {
+      apiConnected = false;
+      setApiStatus(false, t("api_failed"));
+    }
+    updateGenerateSummary();
+    return apiConnected;
+  }
+
+  $("#apiConnectBtn").addEventListener("click", () => connectApi());
+
+  function resetRun() {
+    state.chunks = [];
+    state.results = [];
+    state.recordTexts = [];
+    state.doc = null;
+    state.text = "";
+    state.meta = null;
+    state.file = "";
+    state.detected = "";
+    state.filled = false;
+    state.cache = new Map();
+    bundledActive = false;
+    filled = false;
+    document.body.classList.remove("filled-preview");
+    reached = 1;
+    detailIndex = -1;
+    $("#detailModal").classList.remove("on");
+    $("#chunkModal").classList.remove("on");
+    $("#fileInput").value = "";
+    $("#fileName").textContent = t("no_file");
+    $("#parseState").textContent = t("waiting");
+    $("#pasteText").value = "";
+    $("#pasteState").textContent = "";
+    $("#s2format").textContent = "-";
+    $("#s2chars").textContent = "-";
+    $("#s2records").textContent = "-";
+    $("#s2encoding").textContent = "-";
+    $("#s2lang").textContent = "";
+    if ($("#s2conf")) $("#s2conf").textContent = "";
+    hideFieldSelect();
+    $("#chooseFile").disabled = false;
+    $("#chunkBtn").disabled = true;
+    $("#toGenerateBtn").disabled = true;
+    $("#generateBtn").disabled = true;
+    $("#viewResultsBtn").disabled = true;
+    const pv = $("#previewCard");
+    if (pv) pv.hidden = true;
+    state.lang = "bo";
+    document.querySelectorAll(".choice").forEach((el) => el.classList.toggle("on", el.dataset.lang === "bo"));
+    $("#chunkList").classList.remove("is-mn");
+    $("#chunkList").classList.remove("is-ug");
+    updateLangLabels();
+    setProgress(0, 0, 0, 0);
+    updateChunkStats();
+    renderChunks();
+    renderResults();
+    updateGenerateSummary();
+    setSourceMode("upload");
+    selectTask("fact_detail");
+    setProfile(taskProfile());
+    updateProfileLabels();
+    goScreen(1);
+  }
+
+  $("#newRunBtn").addEventListener("click", resetRun);
+
+  function initDropup(select) {
+    const wrap = document.createElement("span");
+    wrap.className = "dropup";
+    select.parentNode.insertBefore(wrap, select);
+    wrap.appendChild(select);
+    select.style.display = "none";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "dropup-toggle";
+    const menu = document.createElement("ul");
+    menu.className = "dropup-menu";
+
+    const sync = () => {
+      btn.textContent = select.options[select.selectedIndex].text;
+      [...menu.children].forEach((li) => li.classList.toggle("on", li.dataset.value === select.value));
+    };
+
+    [...select.options].forEach((o) => {
+      const li = document.createElement("li");
+      li.textContent = o.textContent;
+      li.dataset.value = o.value;
+      li.addEventListener("click", () => {
+        select.value = o.value;
+        select.dispatchEvent(new Event("change"));
+        sync();
+        wrap.classList.remove("open");
+      });
+      menu.appendChild(li);
+    });
+
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      document.querySelectorAll(".dropup.open").forEach((d) => { if (d !== wrap) d.classList.remove("open"); });
+      wrap.classList.toggle("open");
+    });
+
+    wrap.appendChild(btn);
+    wrap.appendChild(menu);
+    sync();
+  }
+
+  document.querySelectorAll("select.export-select").forEach(initDropup);
+  document.addEventListener("click", () => document.querySelectorAll(".dropup.open").forEach((d) => d.classList.remove("open")));
+
+  selectTask("fact_detail");
+  setApiStatus(false, I18N[uiLang] && I18N[uiLang].api_not_connected ? I18N[uiLang].api_not_connected : "Not connected");
+
+  showScreen(initial);
+  applyI18n();
+  loadBundledExamples();
+  connectApi();
+</script>
+</body>
+</html>
+
